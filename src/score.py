@@ -29,6 +29,11 @@ class Scorecard(BaseModel):
     findings: list[Finding] = Field(default_factory=list)
 
 
+DEFAULT_MODEL = "gpt-6-luna"
+HOSTED_MODEL = DEFAULT_MODEL
+# Administrator-configured local alternatives only; hosted scoring stays fixed.
+ALLOWED_MODELS = frozenset({DEFAULT_MODEL, "gpt-6.1-terra"})
+
 MAX_PASSAGE_CHARS = 2400
 PASSAGE_OVERLAP = 400
 MAX_PROMPT_BYTES = 120_000
@@ -240,7 +245,9 @@ def _resolve_selections(payload, passages, sources):
 
 def score(sources, client=None, return_metadata=False, model=None):
     passages = build_passages(sources)
-    model = model or os.getenv('OPENAI_MODEL', 'gpt-4o-mini')
+    model = (model if model is not None else os.getenv('OPENAI_MODEL', DEFAULT_MODEL)).strip()
+    if model not in ALLOWED_MODELS:
+        raise ValueError('OPENAI_MODEL must be an approved generation model. Check deployment settings.')
     metadata = {'model': model, 'response_id': None, 'request_id': None,
                 'evidence_method': 'extractive_paragraph_selection_v2',
                 'evidence_version': 2,
@@ -279,7 +286,7 @@ def score(sources, client=None, return_metadata=False, model=None):
         raise InputBudgetError('Captured text exceeds the demo scoring budget. No API request was made.')
     metadata['prompt_bytes']=prompt_bytes
     client=client or OpenAI(timeout=60,max_retries=0)
-    response=client.chat.completions.create(model=model,temperature=0,max_tokens=1800,
+    response=client.chat.completions.create(model=model,reasoning_effort='none',temperature=0,max_completion_tokens=1800,
       response_format={'type':'json_object'},messages=[{'role':'system','content':instructions},
       {'role':'user','content':request_text}])
     for attribute, key in (('id', 'response_id'), ('_request_id', 'request_id')):

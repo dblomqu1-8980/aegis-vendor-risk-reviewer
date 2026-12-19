@@ -286,7 +286,7 @@ def test_valid_invite_can_generate_download_and_audit_a_mock_review(hosted_ui):
     click(app, 'Create draft review')
     hosted_ui.fetch.assert_called_once()
     hosted_ui.model.assert_called_once_with(hosted_ui.fetch.return_value,
-                                            return_metadata=True, model='gpt-4o-mini')
+                                            return_metadata=True, model='gpt-6-luna')
     text = visible_text(app)
     assert 'NEW_REVIEW_SOURCE' in text
     assert 'test_fixture' in text

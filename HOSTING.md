@@ -35,6 +35,8 @@ The default is hosted mode. An unconfigured host displays a closed sign-in messa
 - A fourth attempt for one invite is blocked before fetching or scoring. Failed attempts count, and cooldown limits rapid repeat clicks.
 - No API key, invite code, host secret, or earlier local review appears in Git, screenshots, or app output.
 
+Hosted scoring is pinned in code to `gpt-6-luna` with reasoning disabled and does not use `OPENAI_MODEL` from Streamlit secrets or user input. Local mode defaults to the same model and accepts `gpt-6.1-terra` as an administrator-configured alternative after evaluation; stale or unapproved model values are rejected. No model override is needed in hosted secrets.
+
 Daily counters use the host's local SQLite control database. They are shared across sessions and survive reconnects while the filesystem exists; they reset if storage is replaced. Input is capped at 120,000 serialized prompt bytes, output at 1,800 tokens, and automatic API retries are disabled. These controls bound requests; they do not enforce a permanent billing limit. Remove the hosted API key to stop live generation completely.
 
 Keep this preview on free hosting. If interest warrants a production service, add durable storage, verified identity, operational monitoring, and a separate project key/budget as a deliberate follow-up.

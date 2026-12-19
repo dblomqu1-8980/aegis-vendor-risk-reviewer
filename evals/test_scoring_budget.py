@@ -28,8 +28,13 @@ def test_small_prompt_uses_explicit_hosted_model_and_fixed_output_limit(monkeypa
     monkeypatch.setenv('OPENAI_MODEL', 'ignored-administrator-default')
     findings, metadata = score.score([
         {'url': 'https://example.com/policy', 'status': 'ok', 'text': 'Customer data is deleted after 30 days.'},
-    ], client=client, return_metadata=True, model='gpt-4o-mini')
-    assert calls[0]['model'] == 'gpt-4o-mini'
-    assert calls[0]['max_tokens'] == 1800
+    ], client=client, return_metadata=True, model='gpt-6-luna')
+    assert calls[0]['model'] == 'gpt-6-luna'
+    assert calls[0]['max_completion_tokens'] == 1800
+    assert calls[0]['reasoning_effort'] == 'none'
+    assert calls[0]['temperature'] == 0
+    assert calls[0]['response_format'] == {'type': 'json_object'}
+    assert 'max_tokens' not in calls[0]
+    assert metadata['model'] == 'gpt-6-luna'
     assert 0 < metadata['prompt_bytes'] <= score.MAX_PROMPT_BYTES
     assert len(findings) == 8

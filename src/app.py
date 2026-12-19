@@ -94,8 +94,8 @@ with left:
         with st.spinner('Retrieving public pages and checking the evidence…'):
             sources=fetch_sources(vendors[vendor]); audit.record_sources(db,run,sources)
             try:
-                from score import score, InputBudgetError
-                findings,metadata=score(sources,return_metadata=True,model='gpt-4o-mini' if hosted else None)
+                from score import score, InputBudgetError, HOSTED_MODEL
+                findings,metadata=score(sources,return_metadata=True,model=HOSTED_MODEL if hosted else None)
                 audit.save_findings(db,run,findings,metadata=metadata)
             except InputBudgetError:
                 with db: audit.event(db,run,'error',{'stage':'scoring','message':'Input exceeded demo scoring budget; no API request made.'})
